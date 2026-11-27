@@ -24,7 +24,9 @@ clone後、使いたいアバターのフォルダを [MotionPNGTuber Player](ht
 
 | アバター名 | プレビュー | 作者 | ライセンス |
 |-----------|-----------|------|-----------|
-| (準備中) | - | - | - |
+| [20260118](assets/20260118/) | <img src="assets/20260118/preview.png" width="120" alt="20260118 のプレビュー"> | rotejin | CC0 1.0 |
+| [20260119](assets/20260119/) | <img src="assets/20260119/preview.png" width="120" alt="20260119 のプレビュー"> | rotejin | CC0 1.0 |
+| [2026011902](assets/2026011902/) | <img src="assets/2026011902/preview.png" width="120" alt="2026011902 のプレビュー"> | rotejin | CC0 1.0 |
 
 > 各アバターの詳細（作者、ライセンス、利用条件）は、アバターフォルダ内の `README.md` を参照してください。
 
@@ -69,6 +71,12 @@ avatar_name/
 このREADME.md およびリポジトリ構成に関するファイルは [MIT License](LICENSE) です。
 
 > **重要**: ルートの `LICENSE` ファイル（MIT）はリポジトリ構成・ドキュメントにのみ適用され、アバター素材（動画・画像・トラッキングデータ）には適用されません。
+
+## 困ったときは
+
+- 素材の不具合や質問: [サポートの案内](.github/SUPPORT.md)
+- 脆弱性の報告: [セキュリティポリシー](.github/SECURITY.md)
+- 変更の記録: [CHANGELOG.md](CHANGELOG.md)
 
 ## 関連リンク
 

@@ -21,3 +21,9 @@ desktop.ini
 # Temporary files
 *.tmp
 *.temp
+
+# Python（tools/check_repo.py を動かすとき）
+__pycache__/
+*.pyc
+.venv/
+venv/

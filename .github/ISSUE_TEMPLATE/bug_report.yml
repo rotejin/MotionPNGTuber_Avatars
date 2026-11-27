@@ -1,0 +1,71 @@
+name: 素材の不具合 / Asset problem
+description: ファイルが足りない、壊れている、説明と中身が合わない / A file is missing, broken or does not match its description
+title: "[不具合]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        報告ありがとうございます。Issue は誰でも見られます。個人情報や、使ってよいか分からない画像は貼らないでください。
+        プレイヤーの使い方や不具合は、[MotionPNGTuber Player](https://github.com/rotejin/MotionPNGTuber_Player/issues) へお願いします。
+        Thanks for the report. Issues are public: please remove personal information and images you may not share.
+
+  - type: input
+    id: avatar
+    attributes:
+      label: どのアバターか / Avatar
+      placeholder: assets/20260118
+    validations:
+      required: true
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: 何が起きたか / What happened
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 再現の手順 / Steps to reproduce
+      placeholder: |
+        1. ZIP をダウンロードして展開
+        2. assets/20260118 を、プレイヤーの assets/ に置く
+        3. …
+    validations:
+      required: true
+
+  - type: input
+    id: os
+    attributes:
+      label: OS / Operating system
+      placeholder: Windows 11 24H2
+    validations:
+      required: true
+
+  - type: input
+    id: browser
+    attributes:
+      label: ブラウザとバージョン / Browser and version
+      placeholder: Chrome 158
+    validations:
+      required: false
+
+  - type: dropdown
+    id: install
+    attributes:
+      label: 入手の方法 / How you got it
+      options:
+        - ZIP をダウンロード / Downloaded ZIP
+        - git clone
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 表示されたメッセージ・スクリーンショット / Messages and screenshots
+    validations:
+      required: false
