@@ -25,7 +25,12 @@ jobs:
         with:
           persist-credentials: false
 
-      # Every avatar folder has its required files, the tracking data is valid JSON,
-      # and the list in README.md matches the folders.
+      # Only the allowed files in the allowed places, every avatar folder has its
+      # required files, the tracking data has the expected shape, and the list in
+      # README.md and the links match the files.
       - name: Avatar folders and the list in README
         run: python3 tools/check_repo.py
+
+      # The tests of tools/check_repo.py itself (it must catch broken repositories).
+      - name: Tests for the repository checks
+        run: python3 -m unittest discover -s tests -v
