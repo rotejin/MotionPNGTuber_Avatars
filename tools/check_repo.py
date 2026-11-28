@@ -12,9 +12,10 @@
 - 文書の中の、リポジトリ内へのリンクと画像が、大文字小文字まで同じ名前で実際にある
   （Windows では大文字小文字が違っても開けるが、GitHub とプレイヤーでは開けない）
 
-ファイルを読むだけで、書き込みや通信はしません（git があれば、ファイルの一覧を git から取ります）。
+ファイルを読むだけで、書き込みや通信はしません。git があれば、ファイルの一覧を git から取ります
+（git に入っている物と、これから入れる物。.gitignore で無視される手元の物は調べない）。git が
+使えない時（ZIP で落とした時など）は、.git の外を全部調べます。
 """
-import fnmatch
 import json
 import math
 import os
@@ -56,24 +57,6 @@ def read_text(root, path, problems):
         return None
 
 
-def ignore_patterns(root):
-    """.gitignore の名前の型（手元で作られる物。git に入らないので調べない）"""
-    dirs, files = [".git"], []
-    try:
-        with open(os.path.join(root, ".gitignore"), encoding="utf-8") as f:
-            for line in f:
-                line = line.strip()
-                if not line or line.startswith("#"):
-                    continue
-                if line.endswith("/"):
-                    dirs.append(line.rstrip("/"))
-                else:
-                    files.append(line)
-    except (OSError, UnicodeDecodeError):
-        pass
-    return dirs, files
-
-
 def git_files(root):
     """git に入っている物と、これから入れる物（.gitignore で無視される手元の物は除く）。
 
@@ -105,15 +88,16 @@ def repo_files(root):
         for path in listed:
             (links if os.path.islink(os.path.join(root, *path.split("/"))) else files).append(path)
         return files, links
-    # git が使えない時: .gitignore の名前の型に合う物を飛ばして、フォルダを歩く
-    dir_patterns, file_patterns = ignore_patterns(root)
+    # git が使えない時（ZIP で落とした時など）は、.git の外を全部調べる。ZIP の中の物は全部
+    # git に入っていた物なので、.gitignore に合う名前でも飛ばさない（手元で作った .venv
+    # などがあれば、それも知らせる）。
     files, links = [], []
     for current, dirs, names in os.walk(root):
         rel = os.path.relpath(current, root).replace(os.sep, "/")
         rel = "" if rel == "." else rel + "/"
         keep = []
         for name in sorted(dirs):
-            if any(fnmatch.fnmatch(name, p) for p in dir_patterns):
+            if not rel and name == ".git":
                 continue
             if os.path.islink(os.path.join(current, name)):
                 links.append(rel + name)
@@ -121,8 +105,6 @@ def repo_files(root):
                 keep.append(name)
         dirs[:] = keep
         for name in sorted(names):
-            if any(fnmatch.fnmatch(name, p) for p in file_patterns):
-                continue
             if os.path.islink(os.path.join(current, name)):
                 links.append(rel + name)
             else:

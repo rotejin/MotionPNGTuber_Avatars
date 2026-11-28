@@ -80,11 +80,13 @@ class CheckRepoTests(unittest.TestCase):
     def test_valid_repository_passes(self):
         self.assertEqual(self.problems(), [])
 
-    def test_ignored_local_files_are_skipped(self):
+    def test_without_git_every_file_is_checked(self):
+        # Without git (a downloaded ZIP), every file was in git, whatever .gitignore says.
         self.write(".venv/Scripts/python.exe", b"MZ")
-        self.write("assets/a1/__pycache__/x.pyc", b"\x00")
-        self.write("notes.tmp", "x")
-        self.assertEqual(self.problems(), [])
+        self.write("assets/a1/.venv/evil.exe", b"MZ")
+        problems = self.problems()
+        self.assertTrue(any(p.startswith(".venv/Scripts/python.exe:") for p in problems), problems)
+        self.assertTrue(any(p.startswith("assets/a1/.venv/evil.exe:") for p in problems), problems)
 
     def test_committed_files_in_ignored_folders_are_checked(self):
         # A name that matches .gitignore can still be committed (git add -f), and CI
