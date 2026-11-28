@@ -178,6 +178,25 @@ class CheckRepoTests(unittest.TestCase):
         os.remove(os.path.join(self.root, "assets", "a1", "mouth", "open.png"))
         self.assertProblem("open.png がありません")
 
+    def test_a_folder_with_the_name_of_a_required_file_is_not_enough(self):
+        # A folder named like the file, holding an allowed file, used to count as the file.
+        cases = {
+            "assets/a1/mouth/closed.png": ("x.png", PNG, "closed.png がありません"),
+            "assets/a1/mouth_track.json": ("x.json", "{}", "mouth_track.json がありません"),
+            "assets/a1/README.md": ("x.md", "## 作者\n", "README.md がありません"),
+            "assets/a1/loop_mouthless_h264.mp4": ("x.mp4", MP4, "*_mouthless_h264.mp4 は 1 つだけ置きます（今は 0 個）"),
+        }
+        for path, (inner, data, text) in cases.items():
+            with self.subTest(path=path):
+                full = os.path.join(self.root, *path.split("/"))
+                with open(full, "rb") as f:
+                    original = f.read()
+                os.remove(full)
+                self.write(path + "/" + inner, data)
+                self.assertProblem(text)
+                shutil.rmtree(full)
+                self.write(path, original)
+
     def test_required_file_names_are_case_sensitive(self):
         # Windows finds "Closed.png" for "closed.png"; GitHub and the player do not.
         os.rename(os.path.join(self.root, "assets", "a1", "mouth", "closed.png"),

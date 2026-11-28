@@ -55,6 +55,9 @@ def read_text(root, path, problems):
     except UnicodeDecodeError as e:
         problems.append(path + ": UTF-8 として読めません（" + str(e) + "）")
         return None
+    except OSError as e:
+        problems.append(path + ": 読めません（" + str(e) + "）")
+        return None
 
 
 def git_files(root):
@@ -125,6 +128,11 @@ def exists_exact(root, path):
             return False
         cur = os.path.join(cur, part)
     return True
+
+
+def is_file_exact(root, path):
+    """大文字小文字まで同じ名前の、普通のファイルがあるか（同じ名前のフォルダでは足りない）"""
+    return exists_exact(root, path) and os.path.isfile(os.path.join(root, *path.split("/")))
 
 
 def check_layout(files, links, problems):
@@ -243,7 +251,7 @@ def check_avatar(root, name, problems):
     where = "assets/" + name
     folder = os.path.join(root, "assets", name)
 
-    if not exists_exact(root, where + "/README.md"):
+    if not is_file_exact(root, where + "/README.md"):
         problems.append(where + ": README.md がありません（作者・ライセンス・利用条件を書きます）")
     else:
         text = read_text(root, where + "/README.md", [])
@@ -252,11 +260,12 @@ def check_avatar(root, name, problems):
                 if heading not in text:
                     problems.append(where + "/README.md: 「" + heading + "」の見出しがありません")
 
-    videos = [f for f in os.listdir(folder) if f.endswith("_mouthless_h264.mp4")]
+    videos = [f for f in os.listdir(folder)
+              if f.endswith("_mouthless_h264.mp4") and os.path.isfile(os.path.join(folder, f))]
     if len(videos) != 1:
         problems.append(where + ": *_mouthless_h264.mp4 は 1 つだけ置きます（今は %d 個）" % len(videos))
 
-    if not exists_exact(root, where + "/mouth_track.json"):
+    if not is_file_exact(root, where + "/mouth_track.json"):
         problems.append(where + ": mouth_track.json がありません")
     else:
         data = load_json(root, where + "/mouth_track.json", [])
@@ -264,7 +273,7 @@ def check_avatar(root, name, problems):
             check_track(data, where + "/mouth_track.json", problems)
 
     for image in REQUIRED_MOUTH:
-        if not exists_exact(root, where + "/mouth/" + image):
+        if not is_file_exact(root, where + "/mouth/" + image):
             problems.append(where + "/mouth: " + image + " がありません（名前は小文字）")
 
 
