@@ -12,13 +12,15 @@
 - 文書の中の、リポジトリ内へのリンクと画像が、大文字小文字まで同じ名前で実際にある
   （Windows では大文字小文字が違っても開けるが、GitHub とプレイヤーでは開けない）
 
-ファイルを読むだけで、書き込みや通信はしません。
+ファイルを読むだけで、書き込みや通信はしません（git があれば、ファイルの一覧を git から取ります）。
 """
 import fnmatch
 import json
 import math
 import os
 import re
+import shutil
+import subprocess
 import sys
 from urllib.parse import unquote
 
@@ -72,8 +74,38 @@ def ignore_patterns(root):
     return dirs, files
 
 
+def git_files(root):
+    """git に入っている物と、これから入れる物（.gitignore で無視される手元の物は除く）。
+
+    .gitignore に合う名前でも、git に入れてしまった物は調べる（CI では取り出される）。
+    git が無い時・git のリポジトリでない時（ZIP で落とした時など）は None。
+    """
+    git = shutil.which("git")
+    if git is None or not os.path.exists(os.path.join(root, ".git")):
+        return None
+    try:
+        result = subprocess.run(
+            [git, "-C", root, "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+            capture_output=True, timeout=60,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if result.returncode != 0:
+        return None
+    paths = {p for p in result.stdout.decode("utf-8", "surrogateescape").split("\0") if p}
+    # 作業ツリーで消したばかりの物も一覧に出るので、今ある物だけにする
+    return sorted(p for p in paths if os.path.lexists(os.path.join(root, *p.split("/"))))
+
+
 def repo_files(root):
     """リポジトリの中のファイル（root からの相対パス。区切りは /）と、シンボリックリンク"""
+    listed = git_files(root)
+    if listed is not None:
+        files, links = [], []
+        for path in listed:
+            (links if os.path.islink(os.path.join(root, *path.split("/"))) else files).append(path)
+        return files, links
+    # git が使えない時: .gitignore の名前の型に合う物を飛ばして、フォルダを歩く
     dir_patterns, file_patterns = ignore_patterns(root)
     files, links = [], []
     for current, dirs, names in os.walk(root):

@@ -86,6 +86,27 @@ class CheckRepoTests(unittest.TestCase):
         self.write("notes.tmp", "x")
         self.assertEqual(self.problems(), [])
 
+    def test_committed_files_in_ignored_folders_are_checked(self):
+        # A name that matches .gitignore can still be committed (git add -f), and CI
+        # checks it out: only files that git ignores locally may be skipped.
+        import subprocess
+
+        git = shutil.which("git")
+        if git is None:
+            self.skipTest("git is not installed")
+
+        def run(*args):
+            subprocess.run([git, "-C", self.root, *args], capture_output=True, check=True)
+
+        run("-c", "init.defaultBranch=main", "init", "-q")
+        self.write(".venv/Scripts/python.exe", b"MZ")  # local and ignored: not checked
+        self.write("assets/a1/.venv/evil.exe", b"MZ")  # matches .gitignore, but committed
+        run("add", "-A")
+        run("add", "-f", "assets/a1/.venv/evil.exe")
+        problems = self.problems()
+        self.assertTrue(any(p.startswith("assets/a1/.venv/evil.exe:") for p in problems), problems)
+        self.assertFalse(any(p.startswith(".venv/") for p in problems), problems)
+
     def test_files_in_the_wrong_place(self):
         cases = {
             "assets/dummy.exe": "assets/ の直下",
