@@ -150,6 +150,7 @@ class CheckRepoTests(unittest.TestCase):
             ({"frames": [{"quad": [[0, 0], [1, 0], [1, 1]]}]}, "quad が"),
             ({"frames": [{"quad": [[0, 0], [1, 0], [1, "x"], [0, 1]]}]}, "quad が"),
             ({"frames": [dict(frame, valid=1)]}, "valid が"),
+            ({"frames": [{"quad": frame["quad"]}]}, "valid が"),  # the tools always write valid
             ({"refSpriteSize": [128]}, "refSpriteSize は"),
             ({"calibration": {"offset": [0], "scale": 1.0, "rotation": 0.0}}, "calibration は"),
             ({"calibration": {"offset": [0, 0], "scale": 0, "rotation": 0.0}}, "calibration は"),
@@ -162,6 +163,8 @@ class CheckRepoTests(unittest.TestCase):
 
     def test_mouth_track_shape(self):
         self.write("assets/a1/mouth_track.json", "[1, 2]")
+        self.assertProblem("全体が { } のまとまり")
+        self.write("assets/a1/mouth_track.json", "null")  # valid JSON, but not a track
         self.assertProblem("全体が { } のまとまり")
         self.write("assets/a1/mouth_track.json", '{"fps": NaN, "width": 1, "height": 1, "frames": []}')
         self.assertProblem("NaN は JSON の数として使えません")

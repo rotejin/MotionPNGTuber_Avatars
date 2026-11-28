@@ -161,15 +161,19 @@ def _reject_constant(name):
     raise ValueError(name + " は JSON の数として使えません")
 
 
+NOT_LOADED = object()  # 読めなかった時（JSON の null とは別）
+
+
 def load_json(root, path, problems):
+    """JSON を読む。読めなければ問題に足して NOT_LOADED を返す（中身が null なら None）"""
     text = read_text(root, path, problems)
     if text is None:
-        return None
+        return NOT_LOADED
     try:
         return json.loads(text, parse_constant=_reject_constant)
     except ValueError as e:
         problems.append(path + ": JSON として読めません（" + str(e) + "）")
-        return None
+        return NOT_LOADED
 
 
 def check_contents(root, files, problems):
@@ -240,8 +244,9 @@ def check_track(data, where, problems):
         elif not (isinstance(frame.get("quad"), list) and len(frame["quad"]) == 4
                   and all(is_point(p) for p in frame["quad"])):
             bad.append("%d 番目の quad が [x, y] の 4 点ではない" % i)
-        elif "valid" in frame and not isinstance(frame["valid"], bool):
-            bad.append("%d 番目の valid が true か false ではない" % i)
+        elif not isinstance(frame.get("valid"), bool):
+            # convert_npz_to_json.py は、どのフレームにも valid を書く
+            bad.append("%d 番目の valid が true か false ではない（無いのも不可）" % i)
     if bad:
         more = "（ほか %d 件）" % (len(bad) - MAX_FRAME_PROBLEMS) if len(bad) > MAX_FRAME_PROBLEMS else ""
         problems.append(where + ": frames の " + "、".join(bad[:MAX_FRAME_PROBLEMS]) + more)
@@ -269,7 +274,7 @@ def check_avatar(root, name, problems):
         problems.append(where + ": mouth_track.json がありません")
     else:
         data = load_json(root, where + "/mouth_track.json", [])
-        if data is not None:
+        if data is not NOT_LOADED:  # 読めない時は check_contents が知らせている。null は下で断る
             check_track(data, where + "/mouth_track.json", problems)
 
     for image in REQUIRED_MOUTH:
